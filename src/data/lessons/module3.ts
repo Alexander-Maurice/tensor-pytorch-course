@@ -169,10 +169,18 @@ print(log_spectrogram.shape)  # [64, число окон]`,
       instructions: 'Загрузи любой WAV, выведи длительность в секундах, число каналов и форму спектрограммы. Затем приведи запись к одной секунде.',
       hint: 'Длительность до преобразования в моно: waveform.shape[1] / sample_rate.',
       solution: `waveform, sr = torchaudio.load("sound.wav")
-print(waveform.shape[1] / sr)
-print(waveform.shape[0])
-# После mean и паддинга:
-print(waveform.shape[0] == sr)`,
+print("Длительность:", waveform.shape[1] / sr)
+print("Каналы:", waveform.shape[0])
+
+mono = waveform.mean(dim=0)
+if mono.numel() > sr:
+    mono = mono[:sr]
+else:
+    mono = torch.nn.functional.pad(mono, (0, sr - mono.numel()))
+
+mel = torchaudio.transforms.MelSpectrogram(sr, n_mels=64)
+print("Спектрограмма:", mel(mono).shape)
+assert mono.shape[0] == sr`,
     },
     docs: [
       { label: 'Torchaudio documentation', url: 'https://docs.pytorch.org/audio/stable/index.html' },
@@ -191,19 +199,26 @@ print(waveform.shape[0] == sr)`,
       {
         heading: 'Видео — не просто папка картинок',
         body: [
-          'У видео есть порядок кадров. Если перемешать их, действие может исчезнуть. torchvision возвращает форму TCHW: время, каналы, высота, ширина.',
+          'У видео есть порядок кадров. Если перемешать их, действие может исчезнуть. TorchCodec с dimension_order="NCHW" возвращает форму TCHW: время, каналы, высота, ширина. Пакет torchvision.io.read_video здесь не используем: он удалён из новых версий Torchvision.',
           'Модель обычно получает не весь фильм, а короткий клип. Например, 16 или 32 кадра. Между клипами делают равномерные шаги, чтобы охватить ролик.',
         ],
         code: {
-          title: 'Читаем первые 32 кадра',
+          title: 'Читаем 32 равномерно выбранных кадра',
           language: 'python',
-          code: `from torchvision.io import read_video
+          code: `import torch
+from torchcodec.decoders import VideoDecoder
 
-video, audio, info = read_video("action.mp4", output_format="TCHW")
-clip = video[:32]
+# FFmpeg нужен TorchCodec для декодирования видео.
+decoder = VideoDecoder("action.mp4", dimension_order="NCHW")
+frame_count = decoder.metadata.num_frames
+if not frame_count:
+    raise ValueError("Видео не содержит кадров")
 
-print(clip.shape)  # [T, C, H, W]
-print(info["video_fps"])`,
+indices = torch.linspace(0, frame_count - 1, 32).long().tolist()
+clip = decoder.get_frames_at(indices).data
+
+print(clip.shape)  # [32, C, H, W], то есть TCHW
+print(decoder.metadata.average_fps)`,
         },
         note: {
           tone: 'warning',
@@ -250,6 +265,7 @@ for value, index in zip(values, indices):
     print(weights.meta["categories"][index], value.item())`,
     },
     docs: [
+      { label: 'TorchCodec VideoDecoder', url: 'https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html' },
       { label: 'Torchvision video models', url: 'https://docs.pytorch.org/vision/main/models.html' },
       { label: 'Hugging Face: Video classification', url: 'https://huggingface.co/docs/transformers/tasks/video_classification' },
     ],

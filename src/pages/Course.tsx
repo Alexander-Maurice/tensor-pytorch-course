@@ -15,7 +15,7 @@ export default function Course() {
         <div>
           <div className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Route className="size-4" /> Учебный маршрут</div>
           <h1 className="max-w-3xl text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">Программа без пробелов и скачков</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">16 уроков по 20–55 минут. Можно идти подряд или открыть нужную тему — внутри каждого урока есть цель, код и задание.</p>
+          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{lessons.length} уроков по 20–55 минут. Можно идти подряд или открыть нужную тему — внутри каждого урока есть цель, код и задание.</p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-6">
           <div className="flex items-end justify-between"><div><p className="text-sm text-muted-foreground">Твой прогресс</p><p className="mt-1 text-3xl font-bold">{lessonCount}<span className="text-lg text-muted-foreground"> / {lessons.length}</span></p></div><span className="text-2xl font-bold text-primary">{percentage}%</span></div>

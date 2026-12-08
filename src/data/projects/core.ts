@@ -3,6 +3,7 @@ import type { Project } from '@/types/course'
 export const coreProjects: Project[] = [
   {
     slug: 'fashion-classifier',
+    mode: 'С нуля',
     title: 'Классификатор одежды с нуля',
     shortTitle: 'Одежда · FashionMNIST',
     tagline: 'Первый полный цикл: 60 000 картинок, своя нейросеть и веб-демо.',
@@ -33,17 +34,22 @@ export const coreProjects: Project[] = [
         title: 'Загружаем и осматриваем данные',
         goal: 'Проверить форму, диапазон и смысл примеров.',
         body: ['ToTensor преобразует картинки в [1, 28, 28] и значения [0, 1]. Обучающий DataLoader перемешивает примеры, тестовый идёт по порядку.', 'Нарисуй сетку 16 примеров с подписями. Этот шаг ловит неправильные метки и преобразования раньше обучения.'],
-        code: { title: 'src/data.py', language: 'python', code: `from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
+        code: { title: 'src/data.py', language: 'python', code: `import torch
+from torchvision import datasets, transforms
+from torch.utils.data import DataLoader, random_split
 
 transform = transforms.ToTensor()
-train_set = datasets.FashionMNIST("data", train=True, download=True, transform=transform)
+full_train = datasets.FashionMNIST("data", train=True, download=True, transform=transform)
 test_set = datasets.FashionMNIST("data", train=False, download=True, transform=transform)
+train_set, val_set = random_split(
+    full_train, [45_000, 15_000], generator=torch.Generator().manual_seed(42)
+)
 
 train_loader = DataLoader(train_set, batch_size=64, shuffle=True)
+val_loader = DataLoader(val_set, batch_size=256)
 test_loader = DataLoader(test_set, batch_size=256)
 
-classes = train_set.classes
+classes = full_train.classes
 images, labels = next(iter(train_loader))
 assert images.shape == (64, 1, 28, 28)` },
         check: 'Первый батч имеет форму [64, 1, 28, 28], а подписи соответствуют картинкам.',
@@ -72,11 +78,11 @@ class FashionModel(nn.Module):
       {
         title: 'Обучаем, проверяем и сохраняем',
         goal: 'Получить лучшую модель, а не просто последнюю.',
-        body: ['После каждой эпохи считаем test loss и accuracy. Для учебного проекта используем тест FashionMNIST как проверку, но в собственном датасете сначала выдели validation, а тест оставь на финал.', 'Сохраняем state_dict только когда accuracy улучшается. Рядом записываем классы и параметры преобразования.'],
+        body: ['Отделим 15 000 примеров от обучающей части FashionMNIST для validation. Официальный test не трогаем до самого конца: иначе выбор лучшей эпохи становится подгонкой под тест.', 'Сохраняем state_dict только когда validation accuracy улучшается. После обучения загружаем лучший чекпоинт и лишь затем один раз оцениваем test.'],
         code: { title: 'Ядро src/train.py', language: 'python', code: `model = FashionModel().to(device)
 loss_fn = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
-best_accuracy = 0.0
+best_accuracy = float("-inf")
 
 for epoch in range(5):
     model.train()
@@ -87,11 +93,17 @@ for epoch in range(5):
         loss.backward()
         optimizer.step()
 
-    test_loss, accuracy = evaluate(model, test_loader, loss_fn, device)
-    print(epoch + 1, test_loss, accuracy)
+    val_loss, accuracy = evaluate(model, val_loader, loss_fn, device)
+    print(epoch + 1, val_loss, accuracy)
     if accuracy > best_accuracy:
         best_accuracy = accuracy
-        torch.save({"model": model.state_dict(), "classes": classes}, "artifacts/best.pt")` },
+        torch.save({"model": model.state_dict(), "classes": classes}, "artifacts/best.pt")
+
+# Только после выбора лучшей модели:
+checkpoint = torch.load("artifacts/best.pt", map_location=device, weights_only=True)
+model.load_state_dict(checkpoint["model"])
+test_loss, test_accuracy = evaluate(model, test_loader, loss_fn, device)
+print("Final test:", test_loss, test_accuracy)` },
         check: 'Accuracy растёт, лучший чекпоинт создан, а новая модель после load_state_dict повторяет прогноз.',
       },
       {
@@ -148,6 +160,7 @@ pillow
   },
   {
     slug: 'transfer-classifier',
+    mode: 'Дообучение',
     title: 'Свой классификатор на ResNet18',
     shortTitle: 'Transfer learning · Фото',
     tagline: 'Мало своих фотографий — используем знания большой предобученной модели.',
@@ -201,7 +214,7 @@ print(train_set.class_to_idx)` },
       {
         title: 'Учим новую голову',
         goal: 'Быстро получить рабочую отправную точку.',
-        body: ['Замораживаем основу ResNet18 и заменяем fc на число своих классов. Оптимизатор получает только model.fc.parameters().', 'CrossEntropyLoss и обычный цикл остаются знакомыми. На validation модель переводим в eval и отключаем градиенты.'],
+        body: ['Замораживаем основу ResNet18 и заменяем fc на число своих классов. Оптимизатор получает только model.fc.parameters().', 'CrossEntropyLoss и обычный цикл остаются знакомыми. На validation модель переводим в eval и отключаем градиенты. Во время обучения замороженные BatchNorm тоже оставляем в eval, чтобы их running mean/variance не менялись.'],
         code: { title: 'Модель', language: 'python', code: `from torchvision.models import resnet18
 from torch import nn
 
@@ -211,7 +224,17 @@ for parameter in model.parameters():
 
 model.fc = nn.Linear(model.fc.in_features, len(train_set.classes))
 optimizer = torch.optim.Adam(model.fc.parameters(), lr=1e-3)
-loss_fn = nn.CrossEntropyLoss()` },
+loss_fn = nn.CrossEntropyLoss()
+
+def frozen_batchnorm_eval():
+    for module in model.modules():
+        if isinstance(module, nn.BatchNorm2d):
+            if not any(p.requires_grad for p in module.parameters()):
+                module.eval()
+
+# Вызывай после каждого model.train() на этапе обучения головы.
+model.train()
+frozen_batchnorm_eval()` },
         check: 'Validation accuracy выше случайного уровня 50% и лучший state_dict сохраняется.',
       },
       {
@@ -232,13 +255,20 @@ checkpoint = {
     "architecture": "resnet18",
 }
 torch.save(checkpoint, "artifacts/resnet.pt")` },
-        check: 'Fine-tune сравнивается с замороженной версией по одному и тому же test, а не по ощущениям.',
+        check: 'Fine-tune сравнивается с замороженной версией по одному и тому же validation; test используется один раз после загрузки лучшего чекпоинта.',
       },
       {
         title: 'Собираем демо',
         goal: 'Скрыть подготовку входа внутри аккуратной функции.',
         body: ['Gradio передаёт PIL-изображение. Мы применяем weights.transforms(), добавляем batch dimension и возвращаем словарь классов и вероятностей.', 'Укажи в описании, на каких данных училась модель. Не выдавай уверенность за гарантию истины.'],
-        code: { title: 'Функция прогноза', language: 'python', code: `model = resnet18(weights=None)
+        code: { title: 'app.py — загрузка и прогноз', language: 'python', code: `import torch
+from torch import nn
+from torchvision.models import ResNet18_Weights, resnet18
+
+weights = ResNet18_Weights.DEFAULT
+checkpoint = torch.load("artifacts/resnet.pt", map_location="cpu", weights_only=True)
+classes = checkpoint["classes"]
+model = resnet18(weights=None)
 model.fc = nn.Linear(model.fc.in_features, len(classes))
 model.load_state_dict(checkpoint["model"])
 model.eval()
@@ -278,6 +308,7 @@ git push space main` },
   },
   {
     slug: 'text-sentiment',
+    mode: 'Дообучение',
     title: 'Анализ тональности русского текста',
     shortTitle: 'Текст · Transformers',
     tagline: 'Дообучаем RuBERT на своих отзывах, публикуем модель и интерфейс.',
@@ -404,7 +435,7 @@ demo.launch()` },
         title: 'Публикуем и проверяем из чистого профиля',
         goal: 'Убедиться, что Space самостоятельно скачивает всё нужное.',
         body: ['В requirements.txt добавь torch, transformers, gradio и huggingface_hub с проверенными версиями. В README Space укажи sdk: gradio и app_file: app.py.', 'После Running открой публичную ссылку в приватном окне браузера. Так ты проверишь, что приложение не зависит от твоей локальной авторизации. Для приватной модели Space потребуется отдельный read token в Secrets; публичную модель можно читать без него.'],
-        code: { title: 'Публикация', language: 'bash', code: `git init
+        code: { title: 'Публикация', language: 'bash', code: `git init -b main
 git add app.py requirements.txt README.md
 git commit -m "Deploy Russian sentiment classifier"
 git remote add space https://huggingface.co/spaces/ВАШ-ЛОГИН/text-sentiment

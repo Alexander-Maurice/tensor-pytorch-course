@@ -1,0 +1,4 @@
+fastai>=2.7,<3
+torch==2.11.*
+gradio>=6,<7
+pillow>=11,<13

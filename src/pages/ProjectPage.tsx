@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Clock3, ExternalLink, Flag, Layers3, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Clock3, Download, ExternalLink, Flag, Layers3, TriangleAlert } from 'lucide-react'
 import { getProject, projects } from '@/data/course'
 import { CodeBlock } from '@/components/CodeBlock'
 import { useProgress } from '@/hooks/useProgress'
@@ -31,7 +31,7 @@ export default function ProjectPage() {
       <header className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="grid lg:grid-cols-[1.35fr_0.65fr]">
           <div className="p-7 sm:p-10 lg:p-12">
-            <div className="flex flex-wrap items-center gap-2 text-xs"><span className="rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground">{project.modality}</span><span className="rounded-full border border-border px-3 py-1 text-muted-foreground">{project.level}</span>{done && <span className="inline-flex items-center gap-1 text-success"><CheckCircle2 className="size-4" /> Пройден</span>}</div>
+            <div className="flex flex-wrap items-center gap-2 text-xs"><span className="rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground">{project.modality}</span><span className="rounded-full border border-border px-3 py-1 text-muted-foreground">{project.mode}</span><span className="rounded-full border border-border px-3 py-1 text-muted-foreground">{project.level}</span>{done && <span className="inline-flex items-center gap-1 text-success"><CheckCircle2 className="size-4" /> Пройден</span>}</div>
             <h1 className="mt-6 text-balance text-3xl font-extrabold leading-tight tracking-[-0.035em] sm:text-5xl">{project.title}</h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{project.tagline}</p>
             <div className="mt-8 flex flex-wrap gap-2">{project.stack.map(item => <span key={item} className="rounded-md border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground">{item}</span>)}</div>
@@ -58,6 +58,10 @@ export default function ProjectPage() {
 
         <article className="min-w-0 max-w-4xl">
           <p className="max-w-2xl text-lg leading-8 text-muted-foreground">{project.description}</p>
+          <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-xl border border-primary/30 bg-accent/50 p-5 sm:flex-row sm:items-center">
+            <p className="max-w-xl text-sm leading-6 text-muted-foreground">На странице — ключевые фрагменты и пояснения. В ZIP — целые файлы с импортами, зависимостями и командами запуска. Датасеты и обученные веса в архив не входят.</p>
+            <a href={`${import.meta.env.BASE_URL}starters/${project.slug}.zip`} download className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><Download className="size-4" />Скачать полный код</a>
+          </div>
           {project.steps.map((step, stepIndex) => (
             <section key={step.title} id={`step-${stepIndex + 1}`} className="border-b border-border py-12">
               <div className="flex items-start gap-4 sm:gap-6">

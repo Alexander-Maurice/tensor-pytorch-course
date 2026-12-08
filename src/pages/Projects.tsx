@@ -16,7 +16,7 @@ export default function Projects() {
       <header className="max-w-3xl">
         <div className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Code2 className="size-4" /> Практика от нуля до ссылки</div>
         <h1 className="text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">Не «ещё один урок»,<br />а готовый проект</h1>
-        <p className="mt-5 text-lg leading-8 text-muted-foreground">Шесть самостоятельных маршрутов. Каждый заканчивается интерфейсом Gradio на Hugging Face Spaces — с проверками, типичными ошибками и честными ограничениями.</p>
+        <p className="mt-5 text-lg leading-8 text-muted-foreground">{projects.length} самостоятельных маршрутов. Каждый заканчивается интерфейсом Gradio на Hugging Face Spaces — с проверками, типичными ошибками и честными ограничениями.</p>
       </header>
 
       <div className="mt-10 flex flex-wrap gap-2 border-b border-border pb-8" role="group" aria-label="Фильтр проектов по типу данных">
@@ -30,6 +30,7 @@ export default function Projects() {
             <article key={project.slug} className="group flex flex-col rounded-2xl border border-border bg-card p-6 transition hover:border-border-strong sm:p-8">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground">{project.modality}</span>
+                <span className="rounded-full bg-surface px-3 py-1 text-muted-foreground">{project.mode}</span>
                 <span className="rounded-full bg-surface px-3 py-1 text-muted-foreground">{project.level}</span>
                 {done && <span className="inline-flex items-center gap-1 text-success"><CheckCircle2 className="size-3.5" /> Пройден</span>}
               </div>

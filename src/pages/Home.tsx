@@ -40,7 +40,7 @@ export default function Home() {
               PyTorch.<br />Понятно.<br /><span className="text-primary">На практике.</span>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground">
-              От первого тензора до собственной нейросети на Hugging Face Spaces. Короткие объяснения, настоящий код и шесть проектов, которые не боятся пользователя.
+              От первого тензора до собственной нейросети на Hugging Face Spaces. Короткие объяснения, настоящий код и {projects.length} проектов, которые не боятся пользователя.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link to="/lesson/start" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:opacity-92 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
@@ -51,9 +51,9 @@ export default function Home() {
               </Link>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-2"><Check className="size-4 text-success" /> Нужен только Python</span>
-              <span className="inline-flex items-center gap-2"><Check className="size-4 text-success" /> Можно начать на CPU</span>
-              <span className="inline-flex items-center gap-2"><Check className="size-4 text-success" /> Бесплатные инструменты</span>
+              <span className="inline-flex items-center gap-2"><Check className="size-4 text-success" /> Нужен базовый Python</span>
+              <span className="inline-flex items-center gap-2"><Check className="size-4 text-success" /> Первые проекты — на CPU</span>
+              <span className="inline-flex items-center gap-2"><Check className="size-4 text-success" /> Для Wan нужна отдельная GPU</span>
             </div>
           </div>
 
@@ -94,7 +94,7 @@ export default function Home() {
         <div className="page-shell grid grid-cols-3 divide-x divide-border py-8 text-center">
           <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">{lessons.length}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">коротких уроков</p></div>
           <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">{projects.length}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">сквозных проектов</p></div>
-          <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">5</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">типов данных</p></div>
+          <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">{modules.length}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">учебных модулей</p></div>
         </div>
       </section>
 
@@ -124,15 +124,15 @@ export default function Home() {
       <section className="border-y border-border bg-surface py-20 sm:py-24">
         <div className="page-shell">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div><div className="mb-4 flex items-center gap-2 text-sm font-semibold text-primary"><Rocket className="size-4" /> Не просто примеры</div><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Шесть проектов до деплоя</h2></div>
-            <p className="max-w-md text-sm leading-6 text-muted-foreground">В каждом есть данные, обучение, проверка, Gradio и финальная публикация. Ни одного брошенного на полпути ноутбука.</p>
+            <div><div className="mb-4 flex items-center gap-2 text-sm font-semibold text-primary"><Rocket className="size-4" /> Не просто примеры</div><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{projects.length} проектов до деплоя</h2></div>
+            <p className="max-w-md text-sm leading-6 text-muted-foreground">В каждом есть данные или предобученная модель, запуск, проверка, Gradio, публикация и архив полного кода. Режим проекта указан заранее.</p>
           </div>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map(project => {
               const Icon = modalityIcons[project.modality as keyof typeof modalityIcons] || Code2
               return (
-                <Link key={project.slug} to={`/project/${project.slug}`} className="group flex min-h-72 flex-col bg-card p-6 transition hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary">
-                  <div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-xl bg-surface text-foreground transition group-hover:text-primary"><Icon className="size-5" /></span><span className="text-xs text-muted-foreground">{project.level}</span></div>
+                <Link key={project.slug} to={`/project/${project.slug}`} className="group flex min-h-72 flex-col rounded-2xl border border-border bg-card p-6 transition hover:border-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  <div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-xl bg-surface text-foreground transition group-hover:text-primary"><Icon className="size-5" /></span><span className="text-xs text-muted-foreground">{project.mode} · {project.level}</span></div>
                   <h3 className="mt-6 text-xl font-bold leading-7 transition group-hover:text-primary">{project.shortTitle}</h3>
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">{project.tagline}</p>
                   <div className="mt-auto flex items-center justify-between pt-6 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><Clock3 className="size-3.5" />{project.duration}</span><ArrowRight className="size-4 transition group-hover:translate-x-1 group-hover:text-primary" /></div>

@@ -3,6 +3,7 @@ import type { Project } from '@/types/course'
 export const mediaProjects: Project[] = [
   {
     slug: 'audio-commands',
+    mode: 'С нуля',
     title: 'Распознаватель голосовых команд',
     shortTitle: 'Аудио · Спектрограммы',
     tagline: 'Превращаем секунду звука в картинку и обучаем CNN простым командам.',
@@ -35,36 +36,58 @@ print(sample_rate, label, waveform.shape)` },
         code: { title: 'src/features.py', language: 'python', code: `import torch
 import torchaudio
 
-mel = torchaudio.transforms.MelSpectrogram(
-    sample_rate=16000, n_fft=1024, hop_length=160, n_mels=64
-)
+FEATURE_CONFIG = {
+    "sample_rate": 16000,
+    "n_mels": 64,
+    "n_fft": 1024,
+    "hop_length": 160,
+}
 
-def extract_features(waveform, sample_rate):
-    if sample_rate != 16000:
-        waveform = torchaudio.functional.resample(waveform, sample_rate, 16000)
+
+def make_mel(config):
+    return torchaudio.transforms.MelSpectrogram(
+        sample_rate=config["sample_rate"],
+        n_fft=config["n_fft"],
+        hop_length=config["hop_length"],
+        n_mels=config["n_mels"],
+    )
+
+
+def extract_features(waveform, sample_rate, mel, config):
+    target_rate = config["sample_rate"]
+    if sample_rate != target_rate:
+        waveform = torchaudio.functional.resample(waveform, sample_rate, target_rate)
     waveform = waveform.mean(dim=0)
-    if waveform.numel() >= 16000:
-        waveform = waveform[:16000]
+    if waveform.numel() >= target_rate:
+        waveform = waveform[:target_rate]
     else:
-        waveform = torch.nn.functional.pad(waveform, (0, 16000 - waveform.numel()))
+        waveform = torch.nn.functional.pad(waveform, (0, target_rate - waveform.numel()))
     features = torch.log(mel(waveform) + 1e-6)
+    if not torch.isfinite(features).all():
+        raise ValueError("В спектрограмме появились NaN или inf")
     return features.unsqueeze(0)
 
-print(extract_features(waveform, sample_rate).shape)` },
+mel = make_mel(FEATURE_CONFIG)
+print(extract_features(waveform, sample_rate, mel, FEATURE_CONFIG).shape)` },
         check: 'У десяти случайных записей одинаковая форма, нет NaN и inf, спектрограммы визуально различаются.',
       },
       {
         title: 'Создаём Dataset и компактную CNN',
         goal: 'Отделить чтение данных от архитектуры.',
-        body: ['В __getitem__ отфильтруй или сопоставь метку по COMMANDS. Для учебного цикла удобно заранее собрать индексы только нужных команд.', 'Два свёрточных блока уменьшают картинку звука. AdaptiveAvgPool2d(1) превращает каждую карту признаков в одно число, поэтому линейному слою не нужен размер временной оси.'],
+        body: ['В полном src/data.py заранее собраны индексы только нужных команд через публичный SPEECHCOMMANDS.get_metadata(index)[2]. __getitem__ читает запись и сопоставляет её метку с COMMANDS.', 'Два свёрточных блока уменьшают картинку звука. AdaptiveAvgPool2d(1) превращает каждую карту признаков в одно число, поэтому линейному слою не нужен размер временной оси.'],
         code: { title: 'src/model.py', language: 'python', code: `from torch import nn
+
 
 class AudioCNN(nn.Module):
     def __init__(self, classes=4):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(1, 16, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
             nn.AdaptiveAvgPool2d(1),
             nn.Flatten(),
             nn.Linear(32, classes),
@@ -101,22 +124,49 @@ with torch.inference_mode():
         title: 'Собираем аудио-интерфейс',
         goal: 'Дать пользователю загрузить WAV и получить top-4.',
         body: ['gr.Audio(type="filepath") передаёт путь к загруженному файлу. torchaudio.load читает его, а знакомая extract_features повторяет обучающую подготовку.', 'Ограничь размер загрузки на уровне приложения или инфраструктуры и не сохраняй пользовательские записи без согласия.'],
-        code: { title: 'app.py — функция', language: 'python', code: `def predict(audio_path):
+        code: { title: 'app.py — функция', language: 'python', code: `from pathlib import Path
+
+import gradio as gr
+import torch
+import torchaudio
+
+from src.features import extract_features, make_mel
+from src.model import AudioCNN
+
+ROOT = Path(__file__).resolve().parent
+checkpoint = torch.load(ROOT / "artifacts/audio.pt", map_location="cpu", weights_only=True)
+classes = checkpoint["classes"]
+config = {key: checkpoint[key] for key in ["sample_rate", "n_mels", "n_fft", "hop_length"]}
+mel = make_mel(config)
+model = AudioCNN(len(classes))
+model.load_state_dict(checkpoint["model"])
+model.eval()
+
+
+def predict(audio_path):
     if audio_path is None:
         return {}
-    waveform, sample_rate = torchaudio.load(audio_path)
-    features = extract_features(waveform, sample_rate).unsqueeze(0)
-    with torch.inference_mode():
-        probabilities = model(features).softmax(1)[0]
-    return {COMMANDS[i]: float(probabilities[i]) for i in range(len(COMMANDS))}
+    try:
+        waveform, sample_rate = torchaudio.load(audio_path)
+        features = extract_features(waveform, sample_rate, mel, config).unsqueeze(0)
+        with torch.inference_mode():
+            probabilities = model(features).softmax(1)[0]
+        return {classes[i]: float(probabilities[i]) for i in range(len(classes))}
+    except (ValueError, RuntimeError, OSError) as error:
+        print(error)
+        raise gr.Error("Не удалось прочитать WAV. Загрузите короткую запись одной из четырёх команд.") from error
+
 
 demo = gr.Interface(
     predict,
     gr.Audio(type="filepath", label="Команда длиной около секунды"),
     gr.Label(num_top_classes=4),
     title="Голосовые команды",
+    description="Только yes, no, up и down. Тишина и другие слова не имеют отдельного класса.",
 )
-demo.launch()` },
+
+if __name__ == "__main__":
+    demo.launch()` },
         check: 'WAV разной частоты корректно ресэмплируется, пустой вход обрабатывается, топ классов отображается.',
       },
       {
@@ -147,6 +197,7 @@ git push space main` },
   },
   {
     slug: 'video-actions',
+    mode: 'Готовая модель',
     title: 'Распознаватель действий в видео',
     shortTitle: 'Видео · R3D-18',
     tagline: 'Используем движение между кадрами и публикуем видео-демо без долгого обучения.',
@@ -172,41 +223,51 @@ print(weights.meta["categories"][:20])` },
       {
         title: 'Читаем видео и выбираем клип',
         goal: 'Сохранить порядок кадров и ограничить память.',
-        body: ['read_video возвращает TCHW. Для начального примера читаем весь короткий файл и берём равномерно расположенные кадры, чтобы получить ровно 32.', 'Для длинных файлов используй временные границы или потоковое чтение. Не загружай часовой ролик целиком.'],
+        body: ['TorchCodec читает только запрошенные кадры. С dimension_order="NCHW" получаем TCHW: 32 равномерно выбранных кадра, каналы, высота и ширина.', 'До выборки проверяем длительность: файлы длиннее восьми секунд отклоняем. Это ограничение учебного MVP; для длинных роликов нужна стратегия обработки нескольких клипов.'],
         code: { title: 'src/video.py', language: 'python', code: `import torch
-from torchvision.io import read_video
+from torchcodec.decoders import VideoDecoder
 
-def load_clip(path, frames=32):
-    video, _, info = read_video(path, output_format="TCHW")
-    if len(video) == 0:
+
+def load_clip(path, frames=32, max_seconds=8):
+    decoder = VideoDecoder(path, dimension_order="NCHW")
+    metadata = decoder.metadata
+    duration = metadata.duration_seconds
+    if duration is not None and duration > max_seconds:
+        raise ValueError(f"Видео длиннее {max_seconds} секунд")
+    frame_count = metadata.num_frames
+    if not frame_count:
         raise ValueError("Видео не содержит кадров")
-    indices = torch.linspace(0, len(video) - 1, frames).long()
-    return video[indices], info
+    indices = torch.linspace(0, frame_count - 1, frames).long().tolist()
+    clip = decoder.get_frames_at(indices).data
+    return clip, {"fps": metadata.average_fps, "duration": duration}
 
 clip, info = load_clip("action.mp4")
-print(clip.shape, info.get("video_fps"))` },
+print(clip.shape, info)` },
         check: 'Клип имеет форму [32, 3, H, W], кадры идут в исходном порядке, пустое видео даёт понятную ошибку.',
       },
       {
         title: 'Запускаем предобученную модель',
         goal: 'Получить воспроизводимый top-5.',
         body: ['weights.transforms() сам изменит размер и нормализует значения. unsqueeze(0) добавляет batch dimension. Модель и вход переносим на одно устройство.', 'inference_mode отключает градиенты. Softmax применяем только после модели для отображения вероятностей.'],
-        code: { title: 'src/predict.py', language: 'python', code: `from torchvision.models.video import r3d_18, R3D_18_Weights
+        code: { title: 'src/predict.py', language: 'python', code: `import torch
+from torchvision.models.video import R3D_18_Weights, r3d_18
 
-weights = R3D_18_Weights.DEFAULT
-model = r3d_18(weights=weights).eval()
 
-def predict_clip(clip):
+def load_action_model():
+    weights = R3D_18_Weights.DEFAULT
+    model = r3d_18(weights=weights).eval()
+    return model, weights
+
+
+def predict_clip(clip, model, weights):
     batch = weights.transforms()(clip).unsqueeze(0)
     with torch.inference_mode():
         probabilities = model(batch).softmax(1)[0]
     values, indices = probabilities.topk(5)
     return [
-        {"action": weights.meta["categories"][i], "score": float(v)}
-        for v, i in zip(values, indices)
-    ]
-
-print(predict_clip(clip))` },
+        {"action": weights.meta["categories"][index.item()], "score": float(value)}
+        for value, index in zip(values, indices)
+    ]` },
         check: 'На двух эталонных роликах получены осмысленные top-5, а повторный запуск даёт тот же ответ.',
       },
       {
@@ -227,28 +288,40 @@ print(predict_clip(clip))` },
         body: ['gr.Video передаёт путь к файлу. Мы вызываем load_clip и predict_clip. Пустой вход возвращает пустой словарь, а ошибку чтения превращаем в понятное сообщение через gr.Error.', 'Возвращаем словарь действий и вероятностей в gr.Label. Описание предупреждает о коротких роликах и списке Kinetics.'],
         code: { title: 'app.py', language: 'python', code: `import gradio as gr
 
+from src.predict import load_action_model, predict_clip
+from src.video import load_clip
+
+model, weights = load_action_model()
+
+
 def predict(video_path):
     if video_path is None:
         return {}
     try:
         clip, _ = load_clip(video_path)
-        results = predict_clip(clip)
+        results = predict_clip(clip, model, weights)
         return {item["action"]: item["score"] for item in results}
-    except (ValueError, RuntimeError):
-        raise gr.Error("Не удалось прочитать ролик. Попробуйте короткий MP4.")
+    except (ValueError, RuntimeError, OSError) as error:
+        print(error)
+        raise gr.Error("Не удалось прочитать ролик. Используйте MP4/H.264 длиной до 8 секунд.") from error
+
 
 demo = gr.Interface(
-    predict, gr.Video(label="Короткое видео"), gr.Label(num_top_classes=5),
+    predict,
+    gr.Video(label="Короткое видео до 8 секунд"),
+    gr.Label(num_top_classes=5),
     title="Что происходит в видео?",
     description="R3D-18 / Kinetics-400. Модель знает ограниченный список действий.",
 )
-demo.launch()` },
+
+if __name__ == "__main__":
+    demo.launch()` },
         check: 'MP4 работает, пустой вход и повреждённый файл показывают аккуратные состояния, top-5 виден.',
       },
       {
         title: 'Деплой и ограничения ресурсов',
-        goal: 'Убедиться, что бесплатный CPU справляется с реальным роликом.',
-        body: ['Добавь torch, torchvision и gradio. Веса скачаются при первом запуске; для более надёжного старта можно хранить их в репозитории модели и загружать явно.', 'Проверь время ответа и память на коротком ролике. Ограничь размер входа в инструкции и инфраструктуре. Для больших нагрузок понадобятся очередь и отдельный inference-сервис, но это выходит за учебный MVP.'],
+        goal: 'Измерить, справляется ли выбранный CPU с реальным роликом.',
+        body: ['Добавь согласованные torch, torchvision, torchcodec и gradio. Веса скачаются при первом запуске; для более надёжного старта можно хранить их в репозитории модели и загружать явно.', 'Проверь время ответа и память на коротком ролике. Ограничь размер входа в инструкции и инфраструктуре. Для больших нагрузок понадобятся очередь и отдельный inference-сервис, но это выходит за учебный MVP.'],
         code: { title: 'README Space — важные поля', language: 'yaml', code: `---
 title: Video Action Recognition
 sdk: gradio
@@ -263,9 +336,10 @@ app_file: app.py
     pitfalls: [
       { title: 'Неизвестное действие', text: 'Проверь список Kinetics-400. Для своих действий нужен свой размеченный датасет и fine-tune.' },
       { title: 'Не хватает памяти', text: 'Уменьши число кадров, разрешение и batch; обрабатывай клипы последовательно.' },
-      { title: 'Видео не декодируется', text: 'Проверь кодек и сборку torchvision. Для MVP стандартизируй вход в MP4/H.264.' },
+      { title: 'Видео не декодируется', text: 'Проверь кодек, установку TorchCodec и shared libraries FFmpeg. Для MVP стандартизируй вход в MP4/H.264.' },
     ],
     docs: [
+      { label: 'TorchCodec VideoDecoder', url: 'https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html' },
       { label: 'Torchvision video classification', url: 'https://docs.pytorch.org/vision/main/models.html' },
       { label: 'Gradio Video', url: 'https://www.gradio.app/docs/gradio/video' },
       { label: 'Hugging Face Spaces', url: 'https://huggingface.co/docs/hub/spaces-overview' },
@@ -273,6 +347,7 @@ app_file: app.py
   },
   {
     slug: 'digit-gan',
+    mode: 'С нуля',
     title: 'DCGAN рисует новые цифры',
     shortTitle: 'Генерация · DCGAN',
     tagline: 'Два соперника учатся вместе: от случайного шума до собственной галереи MNIST.',
@@ -367,7 +442,7 @@ fixed_noise = torch.randn(64, LATENT, device=device)
 generator.eval()
 with torch.inference_mode():
     samples = generator(fixed_noise)
-save_image(samples, "artifacts/history.png", nrow=8, normalize=True)
+save_image(samples, "artifacts/history.png", nrow=8, normalize=True, value_range=(-1, 1))
 
 torch.save({"generator": generator.state_dict(), "latent": LATENT}, "artifacts/generator.pt")
 generator.train()` },
@@ -376,26 +451,42 @@ generator.train()` },
       {
         title: 'Создаём генеративное демо',
         goal: 'Пользователь нажимает кнопку и получает новую сетку.',
-        body: ['Функция создаёт свежий шум и возвращает numpy-изображение. Мы преобразуем [1,H,W] в [H,W] и диапазон [-1,1] в [0,1].', 'Кнопка «Сгенерировать» вызывает функцию. Seed добавляем опционально: одинаковый seed помогает повторить понравившийся результат, но не гарантирует совпадение на разных устройствах.'],
-        code: { title: 'app.py', language: 'python', code: `import gradio as gr
+        body: ['Функция загружает generator.pt, создаёт локальный генератор случайных чисел по seed и возвращает numpy-изображение. make_grid с value_range=(-1, 1) переводит выход Tanh в отображаемый диапазон [0,1].', 'Кнопка «Сгенерировать» вызывает функцию. Seed добавляем опционально: одинаковый seed помогает повторить понравившийся результат, но не гарантирует совпадение на разных устройствах.'],
+        code: { title: 'app.py', language: 'python', code: `from pathlib import Path
+
+import gradio as gr
+import torch
 import torchvision
 
+from src.models import build_generator
+
+ROOT = Path(__file__).resolve().parent
+checkpoint = torch.load(ROOT / "artifacts/generator.pt", map_location="cpu", weights_only=True)
+LATENT = checkpoint["latent"]
+generator = build_generator(LATENT)
+generator.load_state_dict(checkpoint["generator"])
+generator.eval()
+
+
 def generate(seed):
-    generator_local = torch.Generator().manual_seed(int(seed))
-    z = torch.randn(16, LATENT, generator=generator_local)
+    random_source = torch.Generator(device="cpu").manual_seed(int(seed))
+    noise = torch.randn(16, LATENT, generator=random_source)
     with torch.inference_mode():
-        images = generator(z).cpu()
-    grid = torchvision.utils.make_grid(images, nrow=4, normalize=True)
-    return grid.permute(1, 2, 0).squeeze(-1).numpy()
+        images = generator(noise).cpu()
+    grid = torchvision.utils.make_grid(images, nrow=4, normalize=True, value_range=(-1, 1))
+    return grid.permute(1, 2, 0).numpy()
+
 
 demo = gr.Interface(
     generate,
     gr.Slider(0, 10000, value=42, step=1, label="Seed"),
     gr.Image(label="Сгенерированные цифры"),
     title="Генератор цифр DCGAN",
-    description="Учебная модель создаёт изображения, похожие на MNIST. Это новые примеры, не копии базы.",
+    description="Учебная модель создаёт MNIST-подобные цифры, а не произвольные изображения.",
 )
-demo.launch()` },
+
+if __name__ == "__main__":
+    demo.launch()` },
         check: 'Разные seed меняют сетку, одинаковый seed на CPU повторяет результат, вывод отображается в оттенках серого.',
       },
       {
@@ -404,8 +495,8 @@ demo.launch()` },
         body: ['Загрузи app.py, определение generator, generator.pt и requirements.txt. Не включай MNIST, историю обучения и дискриминатор.', 'После деплоя проверь два seed и сравни один из них с локальной сеткой. В README укажи, что модель генерирует только MNIST-подобные цифры, а не любые изображения.'],
         code: { title: 'Файлы Space', language: 'text', code: `space/
 ├── app.py
-├── model.py
-├── generator.pt
+├── src/models.py
+├── artifacts/generator.pt
 ├── requirements.txt
 └── README.md
 

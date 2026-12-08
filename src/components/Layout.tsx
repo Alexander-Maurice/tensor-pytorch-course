@@ -105,8 +105,8 @@ export function Layout() {
           <div>
             <p className="mb-4 text-sm font-semibold">Продолжить</p>
             <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
-              <Link className="transition hover:text-primary" to="/course">Все 16 уроков</Link>
-              <Link className="transition hover:text-primary" to="/projects">Шесть проектов</Link>
+              <Link className="transition hover:text-primary" to="/course">Все {lessons.length} уроков</Link>
+              <Link className="transition hover:text-primary" to="/projects">{projects.length} проектов</Link>
               <Link className="transition hover:text-primary" to="/cheatsheet">Шпаргалка PyTorch</Link>
             </div>
           </div>
@@ -114,6 +114,7 @@ export function Layout() {
             <p className="mb-4 text-sm font-semibold">Первоисточники</p>
             <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
               <a className="inline-flex items-center gap-1.5 transition hover:text-primary" href="https://docs.pytorch.org/tutorials/" target="_blank" rel="noreferrer">PyTorch <ExternalLink className="size-3" /></a>
+              <a className="inline-flex items-center gap-1.5 transition hover:text-primary" href="https://course.fast.ai/" target="_blank" rel="noreferrer">fast.ai <ExternalLink className="size-3" /></a>
               <a className="inline-flex items-center gap-1.5 transition hover:text-primary" href="https://huggingface.co/docs" target="_blank" rel="noreferrer">Hugging Face <ExternalLink className="size-3" /></a>
               <a className="inline-flex items-center gap-1.5 transition hover:text-primary" href="https://www.gradio.app/docs" target="_blank" rel="noreferrer">Gradio <ExternalLink className="size-3" /></a>
             </div>

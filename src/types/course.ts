@@ -54,6 +54,7 @@ export type Project = {
   tagline: string
   description: string
   level: 'Старт' | 'Уверенно' | 'Погружение'
+  mode: 'С нуля' | 'Дообучение' | 'Готовая модель'
   duration: string
   modality: string
   stack: string[]

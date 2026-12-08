@@ -350,10 +350,11 @@ restored.eval()`,
 }
 torch.save(checkpoint, "artifacts/checkpoint.pt")
 
-# Возобновление:
-# model.load_state_dict(checkpoint["model"])
-# optimizer.load_state_dict(checkpoint["optimizer"])
-# start_epoch = checkpoint["epoch"] + 1`,
+# В новом процессе сначала загружаем файл:
+loaded = torch.load("artifacts/checkpoint.pt", map_location="cpu", weights_only=True)
+model.load_state_dict(loaded["model"])
+optimizer.load_state_dict(loaded["optimizer"])
+start_epoch = loaded["epoch"] + 1`,
         },
       },
       {
@@ -378,11 +379,26 @@ print(loss.item())  # должно стать очень маленьким`,
       title: 'Собери восстанавливаемый чекпоинт',
       instructions: 'Сохрани модель, оптимизатор и эпоху. Создай модель заново, загрузи чекпоинт и убедись, что прогноз одного батча совпадает.',
       hint: 'Сравнить два тензора можно torch.allclose(a, b). Перед прогнозом обе модели переведи в eval().',
-      solution: `restored.eval()
+      solution: `checkpoint = {
+    "model": model.state_dict(),
+    "optimizer": optimizer.state_dict(),
+    "epoch": epoch,
+}
+torch.save(checkpoint, "artifacts/checkpoint.pt")
+
+restored = Classifier()
+restored_optimizer = torch.optim.Adam(restored.parameters(), lr=1e-3)
+loaded = torch.load("artifacts/checkpoint.pt", map_location="cpu", weights_only=True)
+restored.load_state_dict(loaded["model"])
+restored_optimizer.load_state_dict(loaded["optimizer"])
+start_epoch = loaded["epoch"] + 1
+
+restored.eval()
 model.eval()
-with torch.no_grad():
+with torch.inference_mode():
     same = torch.allclose(model(images), restored(images))
-print(same)  # True`,
+print(same)  # True
+print("Следующая эпоха:", start_epoch)`,
     },
     docs: [
       { label: 'Save and Load the Model', url: 'https://docs.pytorch.org/tutorials/beginner/basics/saveloadrun_tutorial.html' },

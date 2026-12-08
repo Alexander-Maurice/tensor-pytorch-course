@@ -57,7 +57,7 @@ export default function LessonPage() {
             <p className="text-sm font-semibold text-primary">{lesson.eyebrow}</p>
             <h1 className="mt-4 text-balance text-4xl font-extrabold leading-[1.12] tracking-[-0.035em] sm:text-5xl">{lesson.title}</h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{lesson.description}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><Clock3 className="size-4" />{lesson.duration} минут</span><span>Модуль {module.id} из 4</span></div>
+            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><Clock3 className="size-4" />{lesson.duration} минут</span><span>Модуль {module.id} из {modules.length}</span></div>
             <div className="mt-7 rounded-xl border border-border bg-surface p-5">
               <p className="flex items-center gap-2 text-sm font-semibold"><ListChecks className="size-4 text-primary" /> После урока ты сможешь</p>
               <ul className="mt-4 grid gap-2 sm:grid-cols-3">{lesson.outcomes.map(outcome => <li key={outcome} className="flex items-start gap-2 text-sm leading-5 text-muted-foreground"><Check className="mt-0.5 size-4 shrink-0 text-success" />{outcome}</li>)}</ul>

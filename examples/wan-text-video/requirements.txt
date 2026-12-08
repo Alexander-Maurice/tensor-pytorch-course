@@ -1,0 +1,9 @@
+torch==2.11.*
+diffusers>=0.36,<1
+transformers>=4.49,<6
+accelerate>=1.1,<2
+sentencepiece>=0.2,<1
+ftfy>=6,<7
+imageio>=2.37,<3
+imageio-ffmpeg>=0.6,<1
+gradio>=6,<7

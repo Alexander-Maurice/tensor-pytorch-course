@@ -321,7 +321,7 @@ pinned: false
         code: {
           title: 'Отправка в Space',
           language: 'bash',
-          code: `git init
+          code: `git init -b main
 git add app.py requirements.txt README.md
 git commit -m "Deploy PyTorch demo"
 git remote add space https://huggingface.co/spaces/ВАШ-ЛОГИН/my-demo
@@ -354,11 +354,14 @@ python app.py
     task: {
       title: 'Чек-лист перед публикацией',
       instructions: 'Создай requirements.txt, проверь приложение в чистом окружении и составь README с задачей, примером входа, ограничениями и лицензией.',
-      hint: 'pip freeze содержит слишком много лишнего. Начни с ручного списка прямых зависимостей и зафиксируй проверенные версии.',
-      solution: `torch==...
-gradio==...
-transformers==...
-# Точные версии возьми из pip show после локальной проверки.`,
+      hint: 'Начни с небольшого списка прямых зависимостей. Полный pip freeze сохрани отдельно только после успешного запуска в чистом окружении.',
+      solution: `# requirements.txt — отправная точка для простого PyTorch + Gradio демо
+torch==2.11.*
+gradio>=6,<7
+
+# После успешной локальной проверки сохрани фактическое окружение:
+# pip freeze > requirements.lock
+# Для Transformers добавь совместимую проверенную версию отдельно.`,
     },
     docs: [
       { label: 'Gradio: Sharing Your App', url: 'https://www.gradio.app/guides/sharing-your-app' },
