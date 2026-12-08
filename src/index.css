@@ -1,0 +1,165 @@
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/jetbrains-mono';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'Onest Variable', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono Variable', monospace;
+    --background: 0.978 0.004 80;
+    --foreground: 0.225 0.025 55;
+    --card: 0.993 0.002 80;
+    --card-foreground: 0.225 0.025 55;
+    --popover: 0.993 0.002 80;
+    --popover-foreground: 0.225 0.025 55;
+    --primary: 0.57 0.205 34;
+    --primary-foreground: 0.99 0.003 80;
+    --secondary: 0.94 0.008 70;
+    --secondary-foreground: 0.25 0.02 55;
+    --muted: 0.94 0.008 70;
+    --muted-foreground: 0.44 0.022 60;
+    --accent: 0.94 0.018 40;
+    --accent-foreground: 0.37 0.09 35;
+    --destructive: 0.55 0.21 28;
+    --destructive-foreground: 0.99 0.003 80;
+    --border: 0.88 0.012 70;
+    --border-strong: 0.72 0.025 65;
+    --input: 0.88 0.012 70;
+    --ring: 0.57 0.205 34;
+    --radius: 0.75rem;
+    --surface: 0.952 0.007 75;
+    --surface-hover: 0.925 0.012 65;
+    --code: 0.965 0.006 75;
+    --code-border: 0.875 0.012 70;
+    --code-muted: 0.43 0.02 60;
+    --code-hover: 0.91 0.01 70;
+    --success: 0.48 0.13 150;
+    --overlay: 0.18 0.02 55 / 0.52;
+    --note-blue: 0.5 0.14 245;
+    --note-blue-bg: 0.95 0.025 245;
+    --note-amber: 0.55 0.15 65;
+    --note-amber-bg: 0.96 0.035 80;
+    --note-green: 0.48 0.13 150;
+    --note-green-bg: 0.95 0.03 150;
+    --shadow-code: 0 8px 24px -18px oklch(0.2 0.02 50 / 0.18);
+    --shadow-modal: 0 24px 70px -20px oklch(0.15 0.02 50 / 0.35);
+  }
+
+  .dark {
+    --background: 0.19 0.014 55;
+    --foreground: 0.94 0.006 75;
+    --card: 0.22 0.014 55;
+    --card-foreground: 0.94 0.006 75;
+    --popover: 0.22 0.014 55;
+    --popover-foreground: 0.94 0.006 75;
+    --primary: 0.68 0.18 39;
+    --primary-foreground: 0.18 0.02 45;
+    --secondary: 0.27 0.014 55;
+    --secondary-foreground: 0.94 0.006 75;
+    --muted: 0.27 0.014 55;
+    --muted-foreground: 0.73 0.016 70;
+    --accent: 0.3 0.035 40;
+    --accent-foreground: 0.85 0.07 45;
+    --destructive: 0.63 0.18 30;
+    --destructive-foreground: 0.98 0.003 80;
+    --border: 0.32 0.015 60;
+    --border-strong: 0.49 0.02 65;
+    --input: 0.32 0.015 60;
+    --ring: 0.68 0.18 39;
+    --surface: 0.225 0.014 55;
+    --surface-hover: 0.285 0.016 55;
+    --code: 0.165 0.012 55;
+    --code-border: 0.32 0.015 60;
+    --code-muted: 0.75 0.014 70;
+    --code-hover: 0.29 0.016 55;
+    --success: 0.7 0.14 150;
+    --overlay: 0.1 0.01 55 / 0.7;
+    --note-blue: 0.73 0.12 245;
+    --note-blue-bg: 0.26 0.035 245;
+    --note-amber: 0.78 0.13 75;
+    --note-amber-bg: 0.28 0.03 70;
+    --note-green: 0.73 0.12 150;
+    --note-green-bg: 0.26 0.03 150;
+    --shadow-code: 0 10px 30px -18px oklch(0.05 0.01 50 / 0.5);
+    --shadow-modal: 0 24px 70px -20px oklch(0.05 0.01 50 / 0.7);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    min-width: 320px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: oklch(var(--primary) / 0.22);
+  }
+
+  a, button, input, summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  summary::marker {
+    color: oklch(var(--primary));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .page-shell {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-6 lg:px-10;
+  }
+
+  .content-prose p {
+    max-width: 72ch;
+  }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(oklch(var(--border) / 0.45) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(var(--border) / 0.45) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(to bottom, black, transparent 92%);
+  }
+
+  .tensor-cell {
+    animation: tensor-breathe 5s ease-in-out infinite;
+  }
+
+  .tensor-cell:nth-child(3n) { animation-delay: -1.2s; }
+  .tensor-cell:nth-child(4n) { animation-delay: -2.8s; }
+  .tensor-cell:nth-child(5n) { animation-delay: -4s; }
+}
+
+@keyframes tensor-breathe {
+  0%, 100% { opacity: 0.58; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
