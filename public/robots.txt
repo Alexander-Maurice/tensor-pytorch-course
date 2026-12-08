@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://alexander-maurice.github.io/tensor-pytorch-course/sitemap.xml
