@@ -198,6 +198,8 @@ def generate_text(model, chars, stoi, prompt, length=300, temperature=0.8, top_k
         raise ValueError("Длина продолжения должна быть от 1 до 500")
     if temperature <= 0:
         raise ValueError("Temperature должна быть больше нуля")
+    if top_k < 1:
+        raise ValueError("top_k должен быть не меньше 1")
     unknown = sorted(set(prompt) - set(chars))
     if unknown:
         raise ValueError(f"Незнакомые символы: {unknown}")

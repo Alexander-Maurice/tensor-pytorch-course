@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Clock3, Download, ExternalLink, Flag, Layers3, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Clock3, Download, ExternalLink, Flag, Layers3, Map as MapIcon, TriangleAlert } from 'lucide-react'
 import { getProject, projects } from '@/data/course'
+import { projectGuides } from '@/data/guidance'
 import { CodeBlock } from '@/components/CodeBlock'
+import { GuideDetails } from '@/components/GuideDetails'
 import { useProgress } from '@/hooks/useProgress'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import NotFound from './NotFound'
@@ -17,10 +19,21 @@ export default function ProjectPage() {
   const done = isComplete(`project:${project.slug}`)
   const index = projects.findIndex(item => item.slug === project.slug)
   const next = projects[(index + 1) % projects.length]
+  const guide = projectGuides[project.slug]
 
   const stepsNavigation = (
     <nav className="space-y-1" aria-label="Шаги проекта">
-      {project.steps.map((step, stepIndex) => <a key={step.title} href={`#step-${stepIndex + 1}`} className="flex min-h-11 items-start gap-3 rounded-lg px-3 py-2.5 text-sm leading-5 text-muted-foreground transition hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"><span className="mt-0.5 font-mono text-xs text-primary">{String(stepIndex + 1).padStart(2, '0')}</span><span>{step.title}</span></a>)}
+      {project.steps.map((step, stepIndex) => (
+        <button
+          key={step.title}
+          type="button"
+          onClick={() => document.getElementById(`step-${stepIndex + 1}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left text-sm leading-5 text-muted-foreground transition hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <span className="mt-0.5 font-mono text-xs text-primary">{String(stepIndex + 1).padStart(2, '0')}</span>
+          <span>{step.title}</span>
+        </button>
+      ))}
     </nav>
   )
 
@@ -58,22 +71,36 @@ export default function ProjectPage() {
 
         <article className="min-w-0 max-w-4xl">
           <p className="max-w-2xl text-lg leading-8 text-muted-foreground">{project.description}</p>
+
+          <section className="mt-8 rounded-2xl border border-border bg-card p-6 sm:p-8" aria-labelledby="project-roadmap" data-project-guide>
+            <h2 id="project-roadmap" className="flex items-center gap-2 text-xl font-bold"><MapIcon className="size-5 text-primary" aria-hidden="true" />Сначала — маршрут целиком</h2>
+            <p className="mt-4 text-sm leading-7 text-muted-foreground">{guide.idea}</p>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+              {guide.route.map((item, routeIndex) => <li key={item} className="flex items-start gap-3 text-sm leading-6"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent font-mono text-[11px] font-semibold text-accent-foreground">{routeIndex + 1}</span><span>{item}</span></li>)}
+            </ol>
+            <p className="mt-6 border-t border-border pt-5 text-sm leading-7 text-muted-foreground"><span className="font-semibold text-foreground">Признак готового проекта: </span>{guide.finish}</p>
+          </section>
+
           <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-xl border border-primary/30 bg-accent/50 p-5 sm:flex-row sm:items-center">
             <p className="max-w-xl text-sm leading-6 text-muted-foreground">На странице — ключевые фрагменты и пояснения. В ZIP — целые файлы с импортами, зависимостями и командами запуска. Датасеты и обученные веса в архив не входят.</p>
             <a href={`${import.meta.env.BASE_URL}starters/${project.slug}.zip`} download className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><Download className="size-4" />Скачать полный код</a>
           </div>
-          {project.steps.map((step, stepIndex) => (
-            <section key={step.title} id={`step-${stepIndex + 1}`} className="border-b border-border py-12">
-              <div className="flex items-start gap-4 sm:gap-6">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">{stepIndex + 1}</span>
-                <div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Шаг {stepIndex + 1} из {project.steps.length}</p><h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{step.title}</h2></div>
-              </div>
-              <p className="mt-6 font-medium leading-7">{step.goal}</p>
-              {step.body.map(paragraph => <p key={paragraph} className="mt-4 max-w-[72ch] leading-8 text-muted-foreground">{paragraph}</p>)}
-              {step.code && <CodeBlock block={step.code} />}
-              <div className="mt-6 flex items-start gap-3 rounded-xl border border-note-green bg-note-green-bg p-4"><Check className="mt-0.5 size-5 shrink-0 text-success" /><p className="text-sm leading-6"><span className="font-semibold">Проверка: </span><span className="text-muted-foreground">{step.check}</span></p></div>
-            </section>
-          ))}
+          {project.steps.map((step, stepIndex) => {
+            const stepGuide = guide.steps[stepIndex]
+            return (
+              <section key={step.title} id={`step-${stepIndex + 1}`} className="scroll-mt-24 border-b border-border py-12" data-project-step={stepIndex + 1}>
+                <div className="flex items-start gap-4 sm:gap-6">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">{stepIndex + 1}</span>
+                  <div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Шаг {stepIndex + 1} из {project.steps.length}</p><h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{step.title}</h2></div>
+                </div>
+                <p className="mt-6 font-medium leading-7">{step.goal}</p>
+                {step.body.map(paragraph => <p key={paragraph} className="mt-4 max-w-[72ch] leading-8 text-muted-foreground">{paragraph}</p>)}
+                {step.code && <CodeBlock block={step.code} />}
+                <GuideDetails why={stepGuide.why} steps={stepGuide.actions} fix={stepGuide.fix} stepsLabel="Порядок действий" />
+                <div className="mt-6 flex items-start gap-3 rounded-xl border border-note-green bg-note-green-bg p-4"><Check className="mt-0.5 size-5 shrink-0 text-success" /><p className="text-sm leading-6"><span className="font-semibold">Проверка: </span><span className="text-muted-foreground">{step.check}</span></p></div>
+              </section>
+            )
+          })}
 
           <section className="py-12">
             <div className="flex items-center gap-3"><TriangleAlert className="size-5 text-note-amber" /><h2 className="text-2xl font-bold">Если что-то пошло не так</h2></div>
@@ -82,7 +109,7 @@ export default function ProjectPage() {
 
           <button type="button" onClick={() => toggle(`project:${project.slug}`)} className={`flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${done ? 'border-success bg-note-green-bg text-success' : 'border-primary bg-primary text-primary-foreground hover:opacity-90'}`}><CheckCircle2 className="size-5" />{done ? 'Проект пройден — отменить отметку' : 'Отметить проект завершённым'}</button>
 
-          <section className="mt-10 border-t border-border pt-8"><h2 className="text-sm font-semibold">Документация проекта</h2><div className="mt-4 flex flex-col items-start gap-3">{project.docs.map(doc => <a key={doc.url} href={doc.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">{doc.label}<ExternalLink className="size-3.5" /></a>)}</div></section>
+          <section className="mt-10 border-t border-border pt-8"><h2 className="text-sm font-semibold">Документация проекта</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Ссылки ведут на официальную документацию и открываются в новой вкладке.</p><div className="mt-4 flex flex-col items-start gap-3">{project.docs.map(doc => <a key={doc.url} href={doc.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-muted-foreground transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">{doc.label}<ExternalLink className="size-3.5" /></a>)}</div></section>
 
           <Link to={`/project/${next.slug}`} className="group mt-12 flex items-center justify-between gap-4 rounded-2xl bg-foreground p-6 text-background sm:p-8"><div><p className="text-xs opacity-65">Следующий проект</p><p className="mt-2 font-bold sm:text-lg">{next.title}</p></div><ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-1" /></Link>
         </article>

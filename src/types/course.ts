@@ -71,3 +71,32 @@ export type Module = {
   subtitle: string
   description: string
 }
+
+export type LessonSectionGuide = {
+  why: string
+  steps: string[]
+  expected: string
+  fix: string
+}
+
+export type LessonGuide = {
+  problem: string
+  analogy: string
+  connection: string
+  result: string
+  practiceCheck: string
+  sections: LessonSectionGuide[]
+}
+
+export type ProjectStepGuide = {
+  why: string
+  actions: string[]
+  fix: string
+}
+
+export type ProjectGuide = {
+  idea: string
+  route: string[]
+  finish: string
+  steps: ProjectStepGuide[]
+}

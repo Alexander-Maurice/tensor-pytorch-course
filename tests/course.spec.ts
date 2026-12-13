@@ -118,3 +118,53 @@ test('every project exposes its complete source archive and download action', as
     await expect(download).toHaveAttribute('download', '')
   }
 })
+
+
+test('expanded lesson guides explain purpose, code, results and troubleshooting', async ({ page }) => {
+  for (const slug of ['first-training', 'text', 'fastai-training']) {
+    const lesson = lessons.find(item => item.slug === slug)!
+    await page.goto(`/#/lesson/${slug}`)
+    await expect(page.locator('[data-lesson-guide]')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Сначала — вся идея урока', exact: true })).toBeVisible()
+    await expect(page.locator('[data-guide-section]')).toHaveCount(lesson.sections.length)
+    await expect(page.locator('[data-guide-details]')).toHaveCount(lesson.sections.length)
+
+    const firstSection = page.locator('[data-guide-section]').first()
+    await expect(firstSection.getByRole('heading', { name: 'Зачем мы это делаем', exact: true })).toBeVisible()
+    await expect(firstSection.getByRole('heading', { name: 'Что должно получиться', exact: true })).toBeVisible()
+    await expect(firstSection.getByRole('heading', { name: 'Если получилось не так', exact: true })).toBeVisible()
+    await expect(page.getByText('Как проверить себя:', { exact: true })).toBeVisible()
+    await page.getByText('Показать решение', { exact: true }).click()
+    await expect(page.getByText('Возможное решение', { exact: true })).toBeVisible()
+  }
+})
+
+test('expanded project guides and mobile step navigation work without changing routes', async ({ page }) => {
+  for (const slug of ['fashion-classifier', 'fastai-pets', 'text-char-generator']) {
+    const project = projects.find(item => item.slug === slug)!
+    await page.goto(`/#/project/${slug}`)
+    await expect(page.locator('[data-project-guide]')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Сначала — маршрут целиком', exact: true })).toBeVisible()
+    await expect(page.locator('[data-project-step]')).toHaveCount(project.steps.length)
+    await expect(page.locator('[data-guide-details]')).toHaveCount(project.steps.length)
+
+    const firstStep = page.locator('[data-project-step]').first()
+    await expect(firstStep.getByRole('heading', { name: 'Зачем мы это делаем', exact: true })).toBeVisible()
+    await expect(firstStep.getByRole('heading', { name: 'Порядок действий', exact: true })).toBeVisible()
+    await expect(firstStep.getByRole('heading', { name: 'Если получилось не так', exact: true })).toBeVisible()
+  }
+
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/#/project/fastai-pets')
+  const contents = page.locator('details').filter({ hasText: 'Содержание проекта' })
+  await contents.getByText('Содержание проекта', { exact: true }).click()
+  await contents.getByRole('button').first().click()
+  await expect(page).toHaveURL(/#\/project\/fastai-pets$/)
+  await expect(page.locator('#step-1')).toBeInViewport()
+
+  await page.getByRole('button', { name: 'Включить тёмную тему' }).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await expect(page.locator('[data-project-guide]')).toBeVisible()
+  await page.getByRole('button', { name: 'Включить светлую тему' }).click()
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+})

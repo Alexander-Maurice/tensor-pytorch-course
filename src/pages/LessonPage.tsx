@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Circle, Clock3, ExternalLink, Lightbulb, ListChecks } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ChevronRight, Circle, Clock3, ExternalLink, Lightbulb, ListChecks } from 'lucide-react'
 import { getAdjacentLesson, getLesson, lessons } from '@/data/course'
+import { lessonGuides } from '@/data/guidance'
 import { modules } from '@/data/modules'
 import { CodeBlock } from '@/components/CodeBlock'
+import { GuideDetails } from '@/components/GuideDetails'
 import { Note } from '@/components/Note'
 import { useProgress } from '@/hooks/useProgress'
 import { usePageTitle } from '@/hooks/usePageTitle'
@@ -20,6 +22,7 @@ export default function LessonPage() {
   const moduleLessons = lessons.filter(item => item.module === lesson.module)
   const { previous, next } = getAdjacentLesson(lesson.slug)
   const done = isComplete(`lesson:${lesson.slug}`)
+  const guide = lessonGuides[lesson.slug]
 
   const sidebar = (
     <nav aria-label="Уроки текущего модуля" className="space-y-1">
@@ -64,22 +67,43 @@ export default function LessonPage() {
             </div>
           </header>
 
+          <section className="my-8 rounded-2xl border border-border bg-card p-6 sm:p-8" aria-labelledby="lesson-roadmap" data-lesson-guide>
+            <h2 id="lesson-roadmap" className="flex items-center gap-2 text-xl font-bold"><BookOpen className="size-5 text-primary" aria-hidden="true" />Сначала — вся идея урока</h2>
+            <dl className="mt-6 grid gap-6 sm:grid-cols-2">
+              <div><dt className="text-sm font-semibold text-primary">Какую задачу решаем</dt><dd className="mt-2 text-sm leading-7 text-muted-foreground">{guide.problem}</dd></div>
+              <div><dt className="text-sm font-semibold text-primary">Простая аналогия</dt><dd className="mt-2 text-sm leading-7 text-muted-foreground">{guide.analogy}</dd></div>
+              <div><dt className="text-sm font-semibold text-primary">Как связаны уроки</dt><dd className="mt-2 text-sm leading-7 text-muted-foreground">{guide.connection}</dd></div>
+              <div><dt className="text-sm font-semibold text-primary">Результат в конце</dt><dd className="mt-2 text-sm leading-7 text-muted-foreground">{guide.result}</dd></div>
+            </dl>
+          </section>
+
           <div className="content-prose">
-            {lesson.sections.map((section, index) => (
-              <section key={section.heading} id={`section-${index + 1}`} className="border-b border-border py-10">
-                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{section.heading}</h2>
-                {section.body.map(paragraph => <p key={paragraph} className="mt-5 leading-8 text-foreground/88">{paragraph}</p>)}
-                {section.bullets && <ul className="mt-5 space-y-3">{section.bullets.map(item => <li key={item} className="flex items-start gap-3 leading-7 text-muted-foreground"><span className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />{item}</li>)}</ul>}
-                {section.code && <CodeBlock block={section.code} />}
-                {section.note && <Note note={section.note} />}
-              </section>
-            ))}
+            {lesson.sections.map((section, index) => {
+              const sectionGuide = guide.sections[index]
+              return (
+                <section key={section.heading} id={`section-${index + 1}`} className="border-b border-border py-10" data-guide-section={index + 1}>
+                  <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{section.heading}</h2>
+                  {section.body.map(paragraph => <p key={paragraph} className="mt-5 leading-8 text-foreground/88">{paragraph}</p>)}
+                  {section.bullets && <ul className="mt-5 space-y-3">{section.bullets.map(item => <li key={item} className="flex items-start gap-3 leading-7 text-muted-foreground"><span className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />{item}</li>)}</ul>}
+                  {section.code && <CodeBlock block={section.code} />}
+                  <GuideDetails
+                    why={sectionGuide.why}
+                    steps={sectionGuide.steps}
+                    expected={sectionGuide.expected}
+                    fix={sectionGuide.fix}
+                    stepsLabel={section.code ? 'Разбираем код по шагам' : 'Разбираем идею по шагам'}
+                  />
+                  {section.note && <Note note={section.note} />}
+                </section>
+              )
+            })}
           </div>
 
-          <section className="my-10 rounded-2xl border border-primary/35 bg-accent p-6 sm:p-8">
+          <section key={lesson.slug} className="my-10 rounded-2xl border border-primary/35 bg-accent p-6 sm:p-8">
             <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Lightbulb className="size-4" /> Практика</p>
             <h2 className="mt-3 text-2xl font-bold">{lesson.task.title}</h2>
             <p className="mt-4 leading-7 text-muted-foreground">{lesson.task.instructions}</p>
+            <p className="mt-5 rounded-lg border border-border bg-card p-4 text-sm leading-6 text-muted-foreground"><span className="font-semibold text-foreground">Как проверить себя: </span>{guide.practiceCheck}</p>
             <details className="mt-6 rounded-xl border border-border bg-card p-4">
               <summary className="text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary">Сначала подсказка</summary>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">{lesson.task.hint}</p>
@@ -96,7 +120,8 @@ export default function LessonPage() {
 
           <section className="mt-10 border-t border-border pt-8">
             <h2 className="text-sm font-semibold">Первоисточники для углубления</h2>
-            <div className="mt-4 flex flex-col items-start gap-3">{lesson.docs.map(doc => <a key={doc.url} href={doc.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-primary">{doc.label}<ExternalLink className="size-3.5" /></a>)}</div>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Ссылки ведут на официальную документацию и открываются в новой вкладке.</p>
+            <div className="mt-4 flex flex-col items-start gap-3">{lesson.docs.map(doc => <a key={doc.url} href={doc.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-muted-foreground transition hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">{doc.label}<ExternalLink className="size-3.5" /></a>)}</div>
           </section>
 
           <nav className="mt-12 grid gap-4 border-t border-border pt-8 sm:grid-cols-2" aria-label="Соседние уроки">

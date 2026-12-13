@@ -81,7 +81,7 @@ print(predicted_classes.shape)  # [8]`,
 parameter_count = sum(p.numel() for p in model.parameters())
 print(f"Параметров: {parameter_count:,}")
 
-for name, layer in model.named_children():
+for name, layer in model.network.named_children():
     x = layer(x)
     print(name, x.shape)`,
         },

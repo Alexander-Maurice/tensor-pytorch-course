@@ -339,7 +339,7 @@ app_file: app.py
       { title: 'Видео не декодируется', text: 'Проверь кодек, установку TorchCodec и shared libraries FFmpeg. Для MVP стандартизируй вход в MP4/H.264.' },
     ],
     docs: [
-      { label: 'TorchCodec VideoDecoder', url: 'https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html' },
+      { label: 'TorchCodec VideoDecoder', url: 'https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html' },
       { label: 'Torchvision video classification', url: 'https://docs.pytorch.org/vision/main/models.html' },
       { label: 'Gradio Video', url: 'https://www.gradio.app/docs/gradio/video' },
       { label: 'Hugging Face Spaces', url: 'https://huggingface.co/docs/hub/spaces-overview' },

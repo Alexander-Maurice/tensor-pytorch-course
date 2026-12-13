@@ -117,6 +117,7 @@ learn.export("artifacts/pets.pkl")
 
 # В отдельном check_inference.py:
 # from fastai.vision.all import load_learner
+# from pet_labels import pet_label  # noqa: F401
 # inference = load_learner("artifacts/pets.pkl", cpu=True)
 # print(inference.predict("test.jpg"))`,
         },

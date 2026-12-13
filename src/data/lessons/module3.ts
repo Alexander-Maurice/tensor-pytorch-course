@@ -265,7 +265,7 @@ for value, index in zip(values, indices):
     print(weights.meta["categories"][index], value.item())`,
     },
     docs: [
-      { label: 'TorchCodec VideoDecoder', url: 'https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html' },
+      { label: 'TorchCodec VideoDecoder', url: 'https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html' },
       { label: 'Torchvision video models', url: 'https://docs.pytorch.org/vision/main/models.html' },
       { label: 'Hugging Face: Video classification', url: 'https://huggingface.co/docs/transformers/tasks/video_classification' },
     ],
