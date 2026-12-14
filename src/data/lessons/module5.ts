@@ -207,9 +207,9 @@ dls = block.dataloaders("data", bs=16)
 print(dls.vocab)`,
     },
     docs: [
-      { label: 'Vision tutorial', url: 'https://docs.fast.ai/tutorial.vision.html' },
-      { label: 'Data Block API', url: 'https://docs.fast.ai/data.block.html' },
-      { label: 'DataLoaders', url: 'https://docs.fast.ai/data.load.html' },
+      { label: 'Vision tutorial', url: 'https://docs.fast.ai/tutorials/beginner/tutorial.vision.html' },
+      { label: 'Data Block API', url: 'https://docs.fast.ai/data/data.block.html' },
+      { label: 'DataLoaders', url: 'https://docs.fast.ai/data/data.load.html' },
     ],
   },
   {
@@ -313,9 +313,9 @@ print("Frozen:", frozen_metrics)
 print("Unfrozen:", unfrozen_metrics)`,
     },
     docs: [
-      { label: 'Learner', url: 'https://docs.fast.ai/learner.html' },
-      { label: 'vision_learner', url: 'https://docs.fast.ai/vision.learner.html' },
-      { label: 'Interpretation', url: 'https://docs.fast.ai/interpret.html' },
+      { label: 'Learner', url: 'https://docs.fast.ai/training/learner.html' },
+      { label: 'vision_learner', url: 'https://docs.fast.ai/vision/vision.learner.html' },
+      { label: 'Interpretation', url: 'https://docs.fast.ai/training/interpret.html' },
     ],
   },
   {
@@ -440,7 +440,7 @@ print(learn.predict("cat.jpg"))
 # Компонент загрузки .pkl от пользователей не создаём.`,
     },
     docs: [
-      { label: 'Learner: export и load_learner', url: 'https://docs.fast.ai/learner.html' },
+      { label: 'Learner: export и load_learner', url: 'https://docs.fast.ai/training/learner.html' },
       { label: 'fast.ai Lesson 2: Deployment', url: 'https://course.fast.ai/Lessons/lesson2.html' },
       { label: 'Hugging Face Spaces', url: 'https://huggingface.co/docs/hub/spaces-overview' },
     ],

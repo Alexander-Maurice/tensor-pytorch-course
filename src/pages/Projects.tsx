@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Clock3, Code2, Layers3 } from 'lucide-react'
 import { projects } from '@/data/course'
 import { useProgress } from '@/hooks/useProgress'
 
-const filters = ['Все', 'Изображения', 'Текст', 'Аудио', 'Видео', 'Генерация']
+const filters = ['Все', 'Изображения', 'Текст', 'Временные ряды', 'Аудио', 'Видео', 'Генерация']
 
 export default function Projects() {
   const [filter, setFilter] = useState('Все')
@@ -16,7 +16,7 @@ export default function Projects() {
       <header className="max-w-3xl">
         <div className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Code2 className="size-4" /> Практика от нуля до ссылки</div>
         <h1 className="text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">Не «ещё один урок»,<br />а готовый проект</h1>
-        <p className="mt-5 text-lg leading-8 text-muted-foreground">{projects.length} самостоятельных маршрутов. Каждый заканчивается интерфейсом Gradio на Hugging Face Spaces — с проверками, типичными ошибками и честными ограничениями.</p>
+        <p className="mt-5 text-lg leading-8 text-muted-foreground">{projects.length} самостоятельных маршрутов. Каждый заканчивается работающим демо или API — с проверками, типичными ошибками, архивом кода и честным способом публикации.</p>
       </header>
 
       <div className="mt-10 flex flex-wrap gap-2 border-b border-border pb-8" role="group" aria-label="Фильтр проектов по типу данных">

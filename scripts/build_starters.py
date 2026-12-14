@@ -1556,9 +1556,13 @@ print("Записано измерений:", len(records))
 )
 
 
+from book_starters import register_book_projects
+
+
 def build() -> None:
-    if len(PROJECTS) != 10:
-        raise RuntimeError(f"Ожидалось 10 проектов, получено {len(PROJECTS)}")
+    register_book_projects(project)
+    if len(PROJECTS) != 15:
+        raise RuntimeError(f"Ожидалось 15 проектов, получено {len(PROJECTS)}")
 
     for directory in [EXAMPLES, STARTERS]:
         if directory.exists():

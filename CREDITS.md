@@ -6,4 +6,4 @@
 - shadcn/ui and Radix UI — interface primitives, MIT License.
 - PyTorch, Hugging Face and Gradio names are used for educational references; their logos are not redistributed.
 
-All lesson and project copy in this repository is original educational content. External documentation is linked at the end of each lesson and project.
+The course structure is an original educational adaptation based on two books supplied for this project: Laurence Moroney's «Искусственный интеллект и машинное обучение для программистов в PyTorch» and Eli Stevens, Luca Antiga and Thomas Viehmann's «PyTorch. Освещая глубокое обучение». The books are credited in the course interface and source-chapter map. External documentation is linked at the end of each lesson and project.

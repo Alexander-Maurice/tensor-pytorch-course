@@ -75,10 +75,10 @@ test('navigation, search, filters, code copy, tasks and progress work', async ({
   await expect(page.getByRole('heading', { name: 'Генератор музыки по описанию', exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'Программа', exact: true }).first().click()
-  await expect(page.getByRole('heading', { name: 'fastai: быстрый путь к результату', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Дополнительные маршруты', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Проекты', exact: true }).first().click()
   await page.getByRole('button', { name: 'Текст', exact: true }).click()
-  await expect(page.locator('article')).toHaveCount(2)
+  await expect(page.locator('article')).toHaveCount(3)
   await expect(page.getByRole('heading', { name: 'Анализ тональности русского текста' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Генератор текста на своём корпусе' })).toBeVisible()
   const sentimentProject = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Анализ тональности русского текста' }) })

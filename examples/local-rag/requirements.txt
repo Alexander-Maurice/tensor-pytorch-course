@@ -1,0 +1,4 @@
+chromadb>=1,<2
+sentence-transformers>=3,<6
+requests>=2.32,<3
+gradio>=5,<7

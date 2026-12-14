@@ -200,8 +200,8 @@ git push space main
     ],
     docs: [
       { label: 'fast.ai Lesson 2: Deployment', url: 'https://course.fast.ai/Lessons/lesson2.html' },
-      { label: 'fastai Vision tutorial', url: 'https://docs.fast.ai/tutorial.vision.html' },
-      { label: 'Learner: export и load_learner', url: 'https://docs.fast.ai/learner.html' },
+      { label: 'fastai Vision tutorial', url: 'https://docs.fast.ai/tutorials/beginner/tutorial.vision.html' },
+      { label: 'Learner: export и load_learner', url: 'https://docs.fast.ai/training/learner.html' },
       { label: 'Hugging Face Spaces', url: 'https://huggingface.co/docs/hub/spaces-overview' },
     ],
   },

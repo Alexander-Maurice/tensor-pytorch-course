@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { lessons, projects } from '@/data/course'
 import { modules } from '@/data/modules'
+import { bookSources } from '@/data/bookCoverage'
 
 const modalityIcons = {
   'Изображения': Image,
@@ -92,9 +93,16 @@ export default function Home() {
 
       <section className="border-b border-border bg-surface">
         <div className="page-shell grid grid-cols-3 divide-x divide-border py-8 text-center">
-          <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">{lessons.length}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">коротких уроков</p></div>
+          <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">{lessons.length}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">подробных уроков</p></div>
           <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">{projects.length}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">сквозных проектов</p></div>
-          <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">{modules.length}</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">учебных модулей</p></div>
+          <div><p className="text-2xl font-bold tracking-tight sm:text-3xl">8 + 1</p><p className="mt-1 text-xs text-muted-foreground sm:text-sm">основных + дополнительный</p></div>
+        </div>
+      </section>
+
+      <section className="border-b border-border py-16">
+        <div className="page-shell grid gap-8 lg:grid-cols-[0.65fr_1.35fr] lg:items-start">
+          <div><div className="mb-4 flex items-center gap-2 text-sm font-semibold text-primary"><BookOpenCheck className="size-4" /> Основа курса</div><h2 className="text-3xl font-bold tracking-tight">35 глав собраны в одну систему</h2><p className="mt-4 leading-7 text-muted-foreground">Не конспект и не механическая склейка: повторы убраны, а между темами добавлены недостающие объяснения и проверки.</p><Link to="/course#sources" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">Открыть карту глав <ArrowRight className="size-4" /></Link></div>
+          <div className="grid gap-5 sm:grid-cols-2">{bookSources.map(book => <article key={book.id} className="border-t-2 border-border pt-5"><p className="text-sm font-semibold text-primary">{book.author}</p><h3 className="mt-3 text-lg font-bold leading-7">{book.title}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{book.role}</p><p className="mt-4 font-mono text-xs text-muted-foreground">{book.chapters.length} глав · все связаны с уроками</p></article>)}</div>
         </div>
       </section>
 
@@ -125,7 +133,7 @@ export default function Home() {
         <div className="page-shell">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div><div className="mb-4 flex items-center gap-2 text-sm font-semibold text-primary"><Rocket className="size-4" /> Не просто примеры</div><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{projects.length} проектов до деплоя</h2></div>
-            <p className="max-w-md text-sm leading-6 text-muted-foreground">В каждом есть данные или предобученная модель, запуск, проверка, Gradio, публикация и архив полного кода. Режим проекта указан заранее.</p>
+            <p className="max-w-md text-sm leading-6 text-muted-foreground">В каждом есть данные или предобученная модель, запуск, проверка, интерфейс или API и архив полного кода. Способ публикации и ограничения указаны заранее.</p>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map(project => {

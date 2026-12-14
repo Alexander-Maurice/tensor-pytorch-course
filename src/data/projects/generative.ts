@@ -534,7 +534,7 @@ for index, prompt in enumerate(prompts):
 
 with Path("experiments.jsonl").open("a", encoding="utf-8") as file:
     for record in records:
-        file.write(json.dumps(record, ensure_ascii=False) + "\n")
+        file.write(json.dumps(record, ensure_ascii=False) + "\\n")
 print("Записано измерений:", len(records))`,
         },
         check: 'Есть минимум три разных прослушанных теста, записаны задержка и настройки, неудачные результаты не скрыты.',
@@ -802,7 +802,7 @@ for index, prompt in enumerate(prompts):
 
 with Path("experiments.jsonl").open("a", encoding="utf-8") as file:
     for record in records:
-        file.write(json.dumps(record, ensure_ascii=False) + "\n")
+        file.write(json.dumps(record, ensure_ascii=False) + "\\n")
 print("Записано измерений:", len(records))`,
         },
         check: 'В журнале есть минимум три измерения, пиковая память не упирается в предел, качество проверено по всему ролику.',
