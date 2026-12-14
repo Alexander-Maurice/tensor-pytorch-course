@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, Clock3, Download, ExternalLink, Flag, Layers3, Map as MapIcon, TriangleAlert } from 'lucide-react'
 import { getProject, projects } from '@/data/course'
 import { projectGuides } from '@/data/guidance'
+import { projectDeepDives } from '@/data/deepDives'
 import { CodeBlock } from '@/components/CodeBlock'
 import { GuideDetails } from '@/components/GuideDetails'
 import { useProgress } from '@/hooks/useProgress'
@@ -96,7 +97,13 @@ export default function ProjectPage() {
                 <p className="mt-6 font-medium leading-7">{step.goal}</p>
                 {step.body.map(paragraph => <p key={paragraph} className="mt-4 max-w-[72ch] leading-8 text-muted-foreground">{paragraph}</p>)}
                 {step.code && <CodeBlock block={step.code} />}
-                <GuideDetails why={stepGuide.why} steps={stepGuide.actions} fix={stepGuide.fix} stepsLabel="Порядок действий" />
+                <GuideDetails
+                  plain={projectDeepDives[project.slug][stepIndex]}
+                  why={stepGuide.why}
+                  steps={stepGuide.actions}
+                  fix={stepGuide.fix}
+                  stepsLabel="Порядок действий"
+                />
                 <div className="mt-6 flex items-start gap-3 rounded-xl border border-note-green bg-note-green-bg p-4"><Check className="mt-0.5 size-5 shrink-0 text-success" /><p className="text-sm leading-6"><span className="font-semibold">Проверка: </span><span className="text-muted-foreground">{step.check}</span></p></div>
               </section>
             )

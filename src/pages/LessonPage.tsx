@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ChevronRight, Circle, Clock3, ExternalLink, Lightbulb, ListChecks } from 'lucide-react'
 import { getAdjacentLesson, getLesson, lessons } from '@/data/course'
 import { lessonGuides } from '@/data/guidance'
+import { getLessonBookReferences, lessonDeepDives } from '@/data/deepDives'
 import { modules } from '@/data/modules'
 import { CodeBlock } from '@/components/CodeBlock'
 import { GuideDetails } from '@/components/GuideDetails'
@@ -23,6 +24,8 @@ export default function LessonPage() {
   const { previous, next } = getAdjacentLesson(lesson.slug)
   const done = isComplete(`lesson:${lesson.slug}`)
   const guide = lessonGuides[lesson.slug]
+  const deepDives = lessonDeepDives[lesson.slug]
+  const bookReferences = getLessonBookReferences(lesson.slug)
 
   const sidebar = (
     <nav aria-label="Уроки текущего модуля" className="space-y-1">
@@ -87,10 +90,12 @@ export default function LessonPage() {
                   {section.bullets && <ul className="mt-5 space-y-3">{section.bullets.map(item => <li key={item} className="flex items-start gap-3 leading-7 text-muted-foreground"><span className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />{item}</li>)}</ul>}
                   {section.code && <CodeBlock block={section.code} />}
                   <GuideDetails
+                    plain={deepDives[index]}
                     why={sectionGuide.why}
                     steps={sectionGuide.steps}
                     expected={sectionGuide.expected}
                     fix={sectionGuide.fix}
+                    bookReferences={bookReferences}
                     stepsLabel={section.code ? 'Разбираем код по шагам' : 'Разбираем идею по шагам'}
                   />
                   {section.note && <Note note={section.note} />}

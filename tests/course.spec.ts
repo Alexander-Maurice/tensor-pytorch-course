@@ -120,7 +120,7 @@ test('every project exposes its complete source archive and download action', as
 })
 
 
-test('expanded lesson guides explain purpose, code, results and troubleshooting', async ({ page }) => {
+test('expanded lesson guides stay collapsed and open by mouse and keyboard', async ({ page }) => {
   for (const slug of ['first-training', 'text', 'fastai-training']) {
     const lesson = lessons.find(item => item.slug === slug)!
     await page.goto(`/#/lesson/${slug}`)
@@ -130,9 +130,29 @@ test('expanded lesson guides explain purpose, code, results and troubleshooting'
     await expect(page.locator('[data-guide-details]')).toHaveCount(lesson.sections.length)
 
     const firstSection = page.locator('[data-guide-section]').first()
-    await expect(firstSection.getByRole('heading', { name: 'Зачем мы это делаем', exact: true })).toBeVisible()
+    const details = firstSection.locator('[data-guide-details]')
+    const summary = details.locator('summary')
+    const purpose = firstSection.getByRole('heading', { name: 'Зачем мы это делаем', exact: true })
+    await expect(details).not.toHaveAttribute('open', '')
+    await expect(purpose).toBeHidden()
+    await summary.click()
+    await expect(details).toHaveAttribute('open', '')
+    await expect(firstSection.getByRole('heading', { name: 'Сначала простыми словами', exact: true })).toBeVisible()
+    await expect(purpose).toBeVisible()
     await expect(firstSection.getByRole('heading', { name: 'Что должно получиться', exact: true })).toBeVisible()
     await expect(firstSection.getByRole('heading', { name: 'Если получилось не так', exact: true })).toBeVisible()
+    await expect(details.locator('ol')).toBeVisible()
+
+    if (slug === 'first-training') {
+      await expect(firstSection.getByRole('heading', { name: 'Где это раскрыто в книгах', exact: true })).toBeVisible()
+      await expect(details.getByText(/Лоуренс Морони · глава 1\./)).toBeVisible()
+      await expect(details.getByText(/Эли Стивенс, Лука Антига, Томас Виман · глава 5\./)).toBeVisible()
+    }
+
+    await summary.press('Enter')
+    await expect(purpose).toBeHidden()
+    await summary.press('Enter')
+    await expect(purpose).toBeVisible()
     await expect(page.getByText('Как проверить себя:', { exact: true })).toBeVisible()
     await page.getByText('Показать решение', { exact: true }).click()
     await expect(page.getByText('Возможное решение', { exact: true })).toBeVisible()
@@ -149,9 +169,15 @@ test('expanded project guides and mobile step navigation work without changing r
     await expect(page.locator('[data-guide-details]')).toHaveCount(project.steps.length)
 
     const firstStep = page.locator('[data-project-step]').first()
+    const details = firstStep.locator('[data-guide-details]')
+    await expect(details).not.toHaveAttribute('open', '')
+    await expect(firstStep.getByRole('heading', { name: 'Зачем мы это делаем', exact: true })).toBeHidden()
+    await details.locator('summary').click()
+    await expect(firstStep.getByRole('heading', { name: 'Сначала простыми словами', exact: true })).toBeVisible()
     await expect(firstStep.getByRole('heading', { name: 'Зачем мы это делаем', exact: true })).toBeVisible()
     await expect(firstStep.getByRole('heading', { name: 'Порядок действий', exact: true })).toBeVisible()
     await expect(firstStep.getByRole('heading', { name: 'Если получилось не так', exact: true })).toBeVisible()
+    await expect(details.locator('ol')).toBeVisible()
   }
 
   await page.setViewportSize({ width: 375, height: 812 })
